@@ -1,0 +1,2 @@
+# Preserve the exact bytes of files covered by the frozen SHA-256 manifest.
+* -text

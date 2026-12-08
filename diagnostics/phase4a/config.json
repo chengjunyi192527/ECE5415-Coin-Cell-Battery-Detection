@@ -1,0 +1,17 @@
+{
+  "outer_folds": 3,
+  "inner_folds": 2,
+  "group_column": "inferred_recording_group",
+  "regularization_c": [0.01, 0.1, 1.0, 10.0],
+  "inner_target_battery_recall": 0.95,
+  "recall_tolerance_vs_m0_pp": 2.0,
+  "moving_average_lengths": [5, 9],
+  "bank_lengths": [21, 31],
+  "bank_edges_hz": [1.0, 3.0],
+  "chroma_feature": "Continuous Chroma",
+  "ablation_taps": 21,
+  "weak_battery_rule": "Bottom quartile of matched raw Battery ROI peak within each outer training fold. Apply the training-only cutoff to its validation Battery trials.",
+  "decision_rule": "Pick the highest available score threshold meeting the inner pooled OOF recall target; for ties between candidate fits use Coin FPR, then Empty FPR, then higher recall, then higher AP, then stronger regularization and shorter taps.",
+  "candidate_rule": "Among primary families within the M0 outer-OOF recall minus 2 points, prefer lower Coin FPR, lower Empty FPR, higher F1, then fewer inputs. Report this as development model selection and await review.",
+  "success_criteria": {"coin_fpr_relative_reduction": 0.5, "max_recall_drop_pp": 2.0, "f1_improves": true}
+}

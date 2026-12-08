@@ -1,0 +1,129 @@
+Phase 3B | FIR design and student verification notes
+
+Moving Average
+--------------
+For M taps, h[k] = 1/M for k = 0,...,M-1 and zero elsewhere.
+The difference equation is y[n] = sum_{k=0}^{M-1} h[k] x[n-k], the
+linear convolution (h*x)[n]. Summing the taps gives DC gain 1. Taking
+the z-transform gives H(z) = (1/M) sum_{k=0}^{M-1} z^(-k). On the unit
+circle, evaluate it at z = exp(j*omega), with omega = 2*pi*f/fs:
+
+  H(exp(j*omega)) = exp(-j*omega*D) * sin(M*omega/2)/(M*sin(omega/2)),
+  D = (M-1)/2.
+
+At omega=0 use the limit 1. The real amplitude term may change sign;
+this accounts for pi phase jumps. Where the gain is nonzero and the
+phase is locally continuous, the negative phase slope is D samples.
+For example, five taps at 18 Hz give D = 2 samples or 0.111 s. The first
+null is fs/M; it is not the cutoff. Side lobes beyond a null are visible
+in the theoretical plot. For a five-tap unit-step input, predict
+y[0:5] from the formula and compare it to the script. Then explain why
+zero-history startup and group delay are different quantities.
+
+Student-owned complementary bank
+--------------------------------
+Implement design() in student_bank.py. Start with M=21 and fs=18 Hz.
+Then examine M=11, 31 and 51 and the actual sample-rate endpoints.
+
+1. Set D=(M-1)/2 for the odd-length Type I case. Convert each boundary
+   fc in Hz to omega_c=2*pi*fc/fs and use index m=k-D. At 18 Hz, the
+   current 1 and 3 Hz proposals are pi/9 and pi/3 rad/sample.
+2. Derive the ideal low-pass prototype by integrating its rectangular
+   frequency response over [-omega_c,+omega_c]. At m=0 its value is
+   omega_c/pi. Away from zero it is sin(omega_c*m)/(pi*m).
+3. Truncate the centered prototype to -D through +D and taper it using
+   the symmetric Hamming window 0.54-0.46*cos(2*pi*k/(M-1)). Here k
+   runs from 0 to M-1 and the prototype index m=k-D. This puts every tap
+   at a nonnegative lag. Normalize each tapered low-pass prototype by
+   its tap sum so that its DC gain is one. Show your center-tap limit
+   handling, and confirm both prototypes are symmetric.
+4. Derive the intermediate channel as the difference between the upper-
+   and lower-boundary low-pass prototypes. Use spectral inversion for
+   the high channel, taking the upper prototype away from the unit
+   impulse at index D. Add the three tap arrays algebraically to show
+   why the sum is that impulse. Independently rescaling all three channel
+   gains can break this identity. Inspect the transition-region gains
+   before deciding whether the resulting passbands are adequate.
+5. Run the independent checker. It numerically verifies symmetry, DC
+   gains [1,0,0], impulse and complex-response sums, and time-domain
+   reconstruction. The response file also reports probes, provisional
+   guard-band deviations, maximum stopband gains and first 90%-to-10%
+   widths of the two low-pass prototypes. Report an unacceptable result
+   if these probes show one. Reconstruction alone verifies algebra,
+   while selectivity requires inspecting the measured magnitudes.
+
+The two limits are candidate boundaries, not selected cutoffs. At 18 Hz,
+M=11,21,31,51 give delays of about 0.28, 0.56, 0.83, and 1.39 s.
+Full-support output begins at M-1 samples, about twice the group delay.
+For the longest candidate only 111-115 observed full-support outputs
+remain in these clips. An eventual comparison can start with 21 vs. 31
+taps, with 11 and 51 bracketing the latency/selectivity trade-off.
+The Hamming taper generally reduces sidelobes compared with truncation
+alone, at the expense of a wider main lobe at equal length. Whether it
+separates these particular adjacent bands is an empirical response check.
+
+Offline and causal comparison
+-----------------------------
+Filter each original feature causally with zero history reset for each
+trial. This permits live updates of y[n]. Full-trial mean/DC, a spectrum,
+and full-trial energies are only available after observing the full trial;
+causal versions would need explicit running windows and decision timing.
+An output at n describes a center near n-D, but it arrives at n.
+Only for paired offline summaries, line up samples by their centers and
+compare common fully supported segments. If there are too few such
+samples for meaningful comparison, report the trial as unsupported.
+
+The optional student-bank trial script uses identical centers for all
+candidate lengths. It compares direct FFT band powers of the matched raw
+segment with window-weighted mean-square of each centered FIR output.
+These quantities need not agree. Real FIR channels have transitions and
+overlap, and finite-record trimming and windowing also matter. Delayed
+signal reconstruction does not imply energy additivity because squared
+sums include cross terms. FIR shares divide by the sum of channel energies,
+whereas direct FFT shares divide by the native raw AC power. Keep near-zero
+denominator cases undefined. Keep original mean/DC as a separate field.
+
+Candidate comparison protocol for the student to confirm
+--------------------------------------------------------
+  Method  Input and operation             Small candidate output
+  M0      Raw Battery ROI                 Original Battery mean, raw peak
+  M1      Raw Coin/Battery/Gap/Edge       Same raw amplitude summaries,
+                                          plus Coin and region contrast
+  M2      Battery ROI, causal MA          Original Battery mean, filtered
+                                          peak on an agreed support
+  M3      Multi-ROI channels, causal MA   M2 plus comparable regional
+                                          mean/peak or a regional contrast
+  M4      Multi-ROI, student FIR bank     DC and a small subset of
+                                          low/mid/high energies or shares
+  M5      Multi-ROI, direct DFT/FFT       Matched FFT energy descriptors
+          band aggregation               as an optional offline reference
+
+Consider Battery minus Gap and Battery minus Edge contrasts as explicit
+separate candidates. Edge partly overlaps Battery and cannot certify
+independent noise. Decide from development evidence whether to carry one
+or neither contrast, and choose which of area/chroma serves as primary.
+For a fair comparison, keep the same classifier family and selection
+protocol later, with matched trials and clear output-availability times.
+
+Course mapping
+--------------
+L12 p.2 connects X, H and Y in frequency. Pages 7-10 give finite support,
+difference equations, direct-form realization, causality and linear phase.
+Pages 11-17 cover ideal low-pass, truncation, transitions and window choices;
+p.17 names Hamming. Pages 18-21 cover delay, design criteria, symmetry and
+Type I FIRs. D=(M-1)/2 here follows the 0,...,M-1 tap-index convention.
+L8 pp.7,21-22 and L9 pp.2,6-7 describe the DFT, its use for convolution
+and the FFT computational motivation. The complementary three-channel
+construction, comparison method and candidate boundaries are project choices.
+
+Commands from the workspace root
+--------------------------------
+  python -B -m diagnostics.phase3b.run baseline
+  python -B -m diagnostics.phase3b.run check-student-bank
+  python -B -m diagnostics.phase3b.run student-bank-trials
+
+The two student-bank commands require your implementation. The first
+checks the reference rate and the actual development rate endpoints and
+exports coefficients and response figures at 18 Hz. The second rechecks
+the design at actual per-trial sample rates and exports the exploratory
+FIR/FFT comparison matrix. Keep any feature selection on development.

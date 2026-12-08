@@ -1,0 +1,84 @@
+Phase 4A | Feature definitions and reproducibility
+
+Unit of analysis
+----------------
+Each video is one trial. The label is the physical object or no-object
+condition. Battery is positive; Coin and Empty form the binary negative
+class, with distinct error denominators. All descriptors are derived from
+the previously frozen Continuous Chroma time series. No video decoding,
+ROI adjustment or color-threshold change is involved.
+
+Matched support
+---------------
+For a clip with N frames, every method uses the same source centers
+15 <= n < N-15 (131-135 samples). The maximum selected FIR group delay
+is 15 samples. To align a filtered value offline, sample the causal
+output at n+D, where D=(M-1)/2; all included values have observed
+history and arrive at n+D. This makes support identical across both FIR
+and Moving Average lengths and the raw/FFT controls. Each full clip
+only contributes one row per model to validation. The full-clip raw
+means and peaks are stored for documentation, not used by any model.
+
+Feature sets
+------------
+M0: Battery ROI mean and maximum over the matched centers.
+This is a raw, video-derived proxy classifier.
+M1: M0 plus mean over the same centers of b[n]-g[n]. This signed
+Battery-minus-Gap contrast is in normalized chroma units. The two
+regions share no pixels under the frozen rectangles, though their
+screen signals can be statistically related.
+M2: Mean and maximum of the causal 5- or 9-tap Moving Average on b[n].
+M2S: M1 plus the two M2 outputs, as an additive spatial/temporal control.
+M3: M1 plus the mid-band share from a 21- or 31-tap complementary
+Hamming bank. The 1 and 3 Hz boundaries are fixed. To compute channel
+energy, subtract that channel's matched-output mean and take its
+Hann-squared-weighted mean square. Mid share is its energy divided by
+the sum of the three channel energies. The channels can overlap in
+frequency. The sum of their energies need not equal input AC power.
+M3+low and M3+high_low: add, separately, absolute low channel energy or
+the high-to-low energy ratio to M3-21.
+M4: M1 plus 1-3 Hz native direct-FFT power divided by total non-DC
+periodogram power. Compute one Phase 3A Hann periodogram on matched raw
+Battery values. Allocate boundary-bin power by cell overlap. The FFT
+has frequency cells rather than three FIR response curves. Endpoints
+and the finite window can therefore affect the two energy ratios
+differently. Both features require the full matched interval for this
+offline assessment.
+
+For near-zero energy denominators (<=1e-14), store zero as the
+deterministic numeric fallback and export an explicit flag. No such
+denominator was observed across the 608 analyzed trials. Chroma
+energy is in squared normalized feature units; ratios are dimensionless.
+
+Classifier and threshold
+------------------------
+Fit an intercept and L2 logistic regression to standardized columns.
+The objective is summed binary log loss plus ||w||^2/(2C) for slope
+parameters w only. Each fitting fold learns its own means and scales.
+Outer holdout labels never drive their own standardization, fitting,
+regularization, taps, or threshold. The inner grouped OOF scores are
+pooled. For each regularization setting choose the highest observed
+score threshold that retains at least 95% Battery recall, grouping any
+tied scores. Among the settings, prefer lower Coin FPR, then lower
+Empty FPR, greater recall, greater average precision, stronger
+regularization, and shorter taps. The nested family rows select a
+length inside each outer training partition. The fixed rows expose
+length sensitivity and the ablation rows add one feature only.
+
+All-data candidate refits use a separate 3-fold development OOF sweep
+to propose thresholds before fitting on all development data. These
+thresholds are candidate score cutoffs and have no held-out estimate.
+The matched-recall diagnostic instead sweeps the pooled outer scores
+after prediction to describe ROC behavior. Its cutoffs are not used
+as deployment candidates. Fold models can have different score scales.
+
+Reproduction
+------------
+From the project root, with Python 3.10+, NumPy and Pillow:
+
+  python -B -m diagnostics.phase4a.run
+
+Inputs, split and feature-configuration hashes are checked by the
+Phase 3A development reader. Results are in
+results/classification/development. The tool has no held-out evaluation
+entry point. The fit config intentionally awaits student review.

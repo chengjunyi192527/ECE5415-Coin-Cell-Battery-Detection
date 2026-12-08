@@ -1,0 +1,10 @@
+{
+  "split_sha256": "0494328b456da0f0515713cb79e302678f1cecc57d26c28bd8d51998ab7cca70",
+  "config_sha256": "9359b1c9b86dd16f16e5c6eb309f08dbd5a034d2c1e35cf0ba1b5e0aa4c95a0b",
+  "feature_definitions_sha256": "a12d3f7ee76f7169b5f6c9eb40eb78c27aa37c9f21afd1bcd148614915f6585d",
+  "feature_config_id": "phase2b_hsv_v1",
+  "trials": 608,
+  "rows": 19456,
+  "unique_rate_length_pairs": 192,
+  "max_aligned_reconstruction_error": 2.7755575615628914e-16
+}

@@ -1,0 +1,6 @@
+reference,candidate,contrast,coin_fpr_delta_pp,empty_fpr_delta_pp,recall_delta_pp,f1_delta_pp,coin_errors_removed,coin_errors_added,empty_errors_removed,empty_errors_added,battery_errors_removed,battery_errors_added,quarter_errors_removed,quarter_errors_added
+M0,M2-5,Moving average,6.944444444444442,11.111111111111116,4.123711340206182,-0.03152088258471242,0,5,0,3,4,0,0,1
+M2-5,M3-21,Filter-bank pipeline,-12.5,-51.85185185185186,0.0,5.983186834250665,11,2,14,0,1,1,0,1
+M0,N0,Joint spatial features,-11.111111111111116,-7.4074074074074066,3.0927835051546393,4.075482326432899,11,3,3,1,4,1,0,1
+N0,N1,Relative activity,-33.33333333333333,11.111111111111116,2.0618556701030966,7.205634856323629,24,0,0,3,2,0,0,0
+N1,N2,FIR mid-band share,-1.3888888888888895,0.0,0.0,0.3238210888484083,1,0,0,0,0,0,0,0

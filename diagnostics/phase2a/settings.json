@@ -1,0 +1,24 @@
+{
+  "selection": {
+    "object_offsets_in_largest_filename_prefix": [0, 8, 16],
+    "empty_fit_offsets_per_prefix": [0, 2, 4],
+    "empty_check_offsets_per_prefix": [8, 12],
+    "fit_frame_stride": 4
+  },
+  "hsv": {
+    "warm_degrees": [[0, 65], [335, 360]],
+    "cool_degrees": [[165, 255]],
+    "binary_min_saturation": 0.12,
+    "min_value": 0.32
+  },
+  "roi": {
+    "battery_left_extension_normalized": 0.40,
+    "edge_width_pixels": [0, 2, 4, 8],
+    "shift_pixels": [2, 4, 8]
+  },
+  "background": {
+    "static_cool_threshold_trial_fraction": 0.75,
+    "static_cool_threshold_within_trial_fraction": 0.25,
+    "weight_floor": 0.25
+  }
+}

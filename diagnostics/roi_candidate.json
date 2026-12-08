@@ -1,0 +1,12 @@
+{
+  "status": "provisional; inspect overlays before use",
+  "coordinates": "Normalized x0, y0, x1, y1 measured from the top-left of the cropped video frame. Right and bottom edges are exclusive.",
+  "reference_frame_width_height": [480, 284],
+  "regions": {
+    "valid_plot": [0.0125, 0.0141, 0.9979, 0.9930],
+    "coin": [0.10, 0.06, 0.992, 0.36],
+    "battery": [0.62, 0.80, 0.992, 0.993],
+    "gap": [0.62, 0.36, 0.992, 0.80]
+  },
+  "notes": "The coin rectangle extends left to include observed nickel responses. The battery rectangle includes the lowest visible grid band. Keep the right edge initially because both strong traces and background responses reach it. These are empirical analysis regions."
+}

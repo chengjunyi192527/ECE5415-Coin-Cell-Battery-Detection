@@ -1,0 +1,31 @@
+{
+  "id": "phase2b_hsv_v1",
+  "raw_root": "Data",
+  "width": 480,
+  "height": 284,
+  "coordinate_convention": "Source pixels from top-left; x0 and y0 inclusive; x1 and y1 exclusive.",
+  "roi_xyxy": {
+    "coin": [48, 17, 476, 102],
+    "battery": [192, 227, 476, 282],
+    "gap": [298, 102, 476, 227],
+    "full_plot": [6, 4, 479, 282]
+  },
+  "edge": {"sides": ["right", "bottom"], "width_pixels": 8, "reference": "full_plot rectangle"},
+  "hsv": {
+    "warm_degrees": [[0, 65], [335, 360]],
+    "cool_degrees": [[165, 255]],
+    "binary_min_saturation": 0.12,
+    "min_value": 0.32
+  },
+  "color_backend": "Pillow RGB to HSV, with Phase 2A byte quantization.",
+  "background_subtraction": false,
+  "crosshair_suppression": false,
+  "exclude_edge_pixels": false,
+  "split_policy": {
+    "inferred_group_gap_seconds": 120,
+    "long_group_over_trials": 55,
+    "long_group_block_trials": 24,
+    "minimum_test_block_trials": 16,
+    "selection": "For each subtype or Empty, hold out the latest eligible complete split block in its dominant filename prefix. Eligibility is determined from acquisition metadata and whether any member was reserved from earlier reviews. If no clean short natural group exists, groups with at least 48 trials can also be split into consecutive blocks. Merge a short trailing block with its predecessor. If no preset block remains eligible, hold out the latest contiguous clean window, at most 24 and at least 16 trials, within one inferred recording group."
+  }
+}
